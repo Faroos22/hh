@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>آسف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#150f2e;--plum:#2a1450;--rose:#ff6b8f;--gold:#ffc98a;--moon:#fff1e6;--mute:#b9a9d6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Cairo,sans-serif;color:var(--moon);background:radial-gradient(120% 90% at 50% 0%,var(--plum),var(--night) 65%);overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;height:100%;display:grid;place-items:center;padding:24px 24px 90px;text-align:center}
+.scene{display:none;max-width:520px;width:100%}
+.scene.on{display:block}
+.big{font-family:'Aref Ruqaa',serif;font-size:clamp(88px,26vw,160px);line-height:1.1;color:var(--rose);text-shadow:0 0 40px rgba(255,107,143,.55)}
+.sub{color:var(--mute);margin:6px 0 34px;font-size:1.05rem}
+.open{position:relative;border:0;cursor:pointer;font:700 1.1rem Cairo;color:var(--night);background:linear-gradient(135deg,var(--gold),var(--rose));padding:15px 38px;border-radius:999px}
+.open::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--rose);animation:ring 2s ease-out infinite}
+@keyframes ring{to{transform:scale(1.55);opacity:0}}
+.lines p{font-size:clamp(1.15rem,4.6vw,1.5rem);line-height:1.9;opacity:0;transform:translateY(10px);transition:opacity .9s,transform .9s;margin-bottom:10px}
+.lines p.show{opacity:1;transform:none}
+.lines p.hl{font-family:'Aref Ruqaa',serif;color:var(--gold);font-size:clamp(1.5rem,6vw,2rem)}
+.ask{font-family:'Aref Ruqaa',serif;font-size:clamp(2.4rem,10vw,3.6rem);color:var(--gold);margin-bottom:28px}
+.row{display:flex;gap:14px;justify-content:center}
+.row button{border:0;cursor:pointer;font:700 1.05rem Cairo;padding:13px 30px;border-radius:999px}
+#yes{background:linear-gradient(135deg,var(--gold),var(--rose));color:var(--night);animation:beat 1.3s ease-in-out infinite}
+#no{background:rgba(255,255,255,.1);color:var(--moon);border:1px solid rgba(255,255,255,.2);transition:left .25s,top .25s}
+@keyframes beat{50%{transform:scale(1.08)}}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,201,138,.35);border-radius:22px;padding:28px 24px;backdrop-filter:blur(8px)}
+.card h2{font-family:'Aref Ruqaa',serif;font-size:2.2rem;color:var(--rose);margin-bottom:12px}
+.card p{line-height:1.9;font-size:1.08rem}
+.card ul{list-style:none;padding:0;margin:16px 0 4px;text-align:right}
+.card li{padding:9px 0;border-top:1px solid rgba(255,255,255,.12);opacity:0;transform:translateX(14px);animation:in .7s forwards}
+.card li:nth-child(2){animation-delay:.5s}.card li:nth-child(3){animation-delay:1s}.card li:nth-child(4){animation-delay:1.5s}
+@keyframes in{to{opacity:1;transform:none}}
+.player{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px)) 12px;max-width:520px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:rgba(21,15,46,.82);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);font-size:.9rem}
+.player b{display:block;font-size:.95rem}.player span{color:var(--mute);font-size:.8rem}
+.eq{display:flex;gap:3px;align-items:flex-end;height:22px}
+.eq i{width:4px;background:var(--rose);border-radius:2px;height:6px}
+.playing .eq i{animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}
+@keyframes eq{50%{height:22px}}
+.player .info{flex:1;min-width:0}
+.pb{border:0;cursor:pointer;width:38px;height:38px;border-radius:50%;background:var(--rose);color:var(--night);font-size:1rem}
+.player a,.player label{color:var(--gold);font-size:.78rem;cursor:pointer;text-decoration:underline}
+.player input{display:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lines p{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+  <section class="scene on" id="s0">
+    <div class="big">آسف</div>
+    <p class="sub">في حاجة صغيرة عملتهالك مخصوص</p>
+    <button class="open" id="start">افتحي</button>
+  </section>
+
+  <section class="scene" id="s1">
+    <div class="lines" id="lines"></div>
+  </section>
+
+  <section class="scene" id="s2">
+    <div class="ask">تسامحيني؟</div>
+    <div class="row" id="row">
+      <button id="yes">أيوه، سامحتك</button>
+      <button id="no">لأ</button>
+    </div>
+  </section>
+
+  <section class="scene" id="s3">
+    <div class="card">
+      <h2>شكراً إنك سامحتيني</h2>
+      <p>وعد مني، من النهارده:</p>
+      <ul>
+        <li>هسمعك للآخر قبل ما أرد.</li>
+        <li>مش هسيب زعل يبات بينّا.</li>
+        <li>وهفضل أحاول أكون أحسن ليكِ كل يوم.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<audio id="a" src="song.mp3" loop preload="auto"></audio>
+
+<script>
+// عدّل الاسم هنا
+const HER_NAME = "الاء";
+const LINES = [
+  "ازيك يا " + HER_NAME + "…",
+  "أنا عارف إني زعلتك، ومش هبرر.",
+  "بس مش قادر أشوف اليوم بيعدّي وإنتِ زعلانة مني.",
+  "ضحكتك عندي أهم من أي كلام وأي عند.",
+  "فخلّيني أبدأ من الأول بكلمة واحدة:",
+  "آسف.|hl"
+];
+const $ = id => document.getElementById(id);
+const scenes = ["s0","s1","s2","s3"];
+function go(i){scenes.forEach((s,k)=>$(s).classList.toggle("on",k===i))}
+const a = $("a");
+function play(){a.play().catch(()=>{})}
+function kick(){play()}
+// تشغيل أول ما الصفحة تفتح، ولو المتصفح منع الصوت بيشتغل مع أول لمسة
+window.addEventListener("load",play);
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{if(a.paused)kick()},{once:true,capture:true}));
+
+// ---- background hearts ----
+const cv=$("c"),x=cv.getContext("2d");let W,H,hearts=[],burst=[];
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}
+addEventListener("resize",size);size();
+const dp=()=>devicePixelRatio;
+for(let i=0;i<26;i++)hearts.push(mk(true));
+function mk(init){return{x:Math.random()*W,y:init?Math.random()*H:H+40,s:(10+Math.random()*26)*dp(),v:(.25+Math.random()*.6)*dp(),w:Math.random()*6,a:.12+Math.random()*.3,c:Math.random()<.5?"#ff6b8f":"#ffc98a"}}
+function draw(){
+  x.clearRect(0,0,W,H);
+  hearts.forEach((h,i)=>{h.y-=h.v;h.w+=.02;h.x+=Math.sin(h.w)*.5*dp();
+    x.globalAlpha=h.a;x.fillStyle=h.c;x.font=h.s+"px serif";x.fillText("♥",h.x,h.y);
+    if(h.y<-50)hearts[i]=mk(false)});
+  burst=burst.filter(b=>b.l>0);
+  burst.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.12*dp();b.l--;x.globalAlpha=Math.max(b.l/90,0);x.fillStyle=b.c;x.font=b.s+"px serif";x.fillText(b.t,b.x,b.y)});
+  requestAnimationFrame(draw)
+}
+draw();
+function boom(){
+  const T=["♥","✦","♥","❀"],C=["#ff6b8f","#ffc98a","#fff1e6"];
+  for(let i=0;i<110;i++){const ang=Math.random()*Math.PI*2,sp=(3+Math.random()*9)*dp();
+    burst.push({x:W/2,y:H/2,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-4*dp(),l:90,s:(14+Math.random()*24)*dp(),t:T[i%4],c:C[i%3]})}
+}
+
+// ---- flow ----
+$("start").onclick=()=>{
+  kick();
+  go(1);
+  const box=$("lines");
+  LINES.forEach((t,i)=>{
+    const [txt,cls]=t.split("|");const p=document.createElement("p");
+    p.textContent=txt;if(cls)p.className=cls;box.appendChild(p);
+    setTimeout(()=>p.classList.add("show"),700+i*1900);
+  });
+  setTimeout(()=>go(2),700+LINES.length*1900+1800);
+};
+let tries=0;const no=$("no");
+const dodge=e=>{
+  e.preventDefault();tries++;
+  no.style.position="fixed";
+  no.style.left=Math.random()*(innerWidth-110)+"px";
+  no.style.top=Math.random()*(innerHeight-120)+"px";
+  if(tries>3)no.textContent="طب فكّري تاني";
+  if(tries>7)no.textContent="مفيش لأ هنا";
+};
+no.addEventListener("mouseover",dodge);no.addEventListener("touchstart",dodge,{passive:false});no.addEventListener("click",dodge);
+$("yes").onclick=()=>{go(3);boom();setTimeout(boom,700);if(a.paused)play()};
+</script>
+</body>
+</html>
